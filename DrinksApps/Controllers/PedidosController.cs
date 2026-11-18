@@ -76,17 +76,26 @@ public class PedidosController : Controller
 
     // POST: PEDIDOS/Create
     // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,DataPedido,ValorTotal,Status,UsuarioId,ItensPedidos")] Pedido pedido)
     {
+        var perfil = HttpContext.Session.GetString("Perfil");
+        var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+
+        if (perfil != "Administrador" && usuarioId.HasValue)
+        {
+            pedido.UsuarioId = usuarioId.Value;
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(pedido);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Usuarios = new SelectList(_context.Usuarios, "Id", "Nome", pedido.UsuarioId);
         return View(pedido);
     }
     // GET: Pedido/Edit/5
@@ -123,7 +132,7 @@ public class PedidosController : Controller
     // POST: Pedido/Edit/5
     
     [HttpPost]
-    [HttpPost]
+    
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Pedido pedido)
     {

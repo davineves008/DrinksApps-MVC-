@@ -87,6 +87,7 @@
             color: #777;
             margin-top: 8px;
         }
+
         .input-group {
             margin-bottom: 1rem;
         }
@@ -145,6 +146,7 @@
             font-size: 17px;
             font-weight: bold;
             transition: .3s;
+            cursor: pointer;
         }
 
             .btn-cadastro:hover {
@@ -171,9 +173,8 @@
                 background: #ff7a00;
                 color: white;
             }
-            
-        @@keyframes aparecer {
 
+        @@keyframes aparecer {
             from {
                 opacity: 0;
                 transform: translateY(35px);
@@ -184,9 +185,6 @@
                 transform: translateY(0);
             }
         }
-
-
-
     </style>
 </head>
 
@@ -196,22 +194,16 @@
 
         <div class="cadastro-header">
             <div class="logo-area">
-
                 <div class="logo-icon">
                     🍔🥤
                 </div>
-
                 <div class="logo-text">
                     <h1>IDrink</h1>
-                   
                 </div>
-
             </div>
 
             <h2>Criar Conta</h2>
-
             <p>Cadastre-se para começar a utilizar o IDrink.</p>
-
         </div>
 
         <form asp-action="Index" method="post">
@@ -225,7 +217,7 @@
                 <label>Nome</label>
                 <div class="input-wrapper">
                     <i class="fa fa-user"></i>
-                    <input asp-for="Nome" />
+                    <input asp-for="Nome" placeholder="Digite seu nome completo" />
                 </div>
                 <span asp-validation-for="Nome" class="text-danger"></span>
             </div>
@@ -257,7 +249,7 @@
                 <label>Senha</label>
                 <div class="input-wrapper">
                     <i class="fa fa-lock"></i>
-                    <input asp-for="Senha" type="password" />
+                    <input asp-for="Senha" type="password" placeholder="Digite sua senha" />
                 </div>
                 <span asp-validation-for="Senha" class="text-danger"></span>
             </div>
@@ -267,7 +259,7 @@
                 <label>Confirmar Senha</label>
                 <div class="input-wrapper">
                     <i class="fa fa-lock"></i>
-                    <input asp-for="ConfirmarSenha" type="password" />
+                    <input asp-for="ConfirmarSenha" type="password" placeholder="Confirme sua senha" />
                 </div>
                 <span asp-validation-for="ConfirmarSenha" class="text-danger"></span>
             </div>
@@ -278,8 +270,8 @@
                 <div class="input-wrapper">
                     <i class="fa fa-users"></i>
                     <select asp-for="Perfil">
+                        <!--<option value="">Selecione seu perfil</option>-->
                         <option value="Usuario">Usuario</option>
-                        <option value="Administrador">Administrador</option>
                     </select>
                 </div>
                 <span asp-validation-for="Perfil" class="text-danger"></span>
