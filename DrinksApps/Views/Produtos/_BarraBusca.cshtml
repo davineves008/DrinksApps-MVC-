@@ -1,0 +1,24 @@
+﻿@model IEnumerable<DrinksApps.Models.Produto>
+
+<form method="get" class="px-3 pt-3 mb-4" style="max-width:500px;">
+    <div class="d-flex gap-2">
+        <input type="search" name="busca" value="@ViewData["Busca"]"
+               class="form-control form-control-sm rounded-pill px-3"
+               placeholder="Buscar lanche ou bebida..."
+               aria-label="Buscar produto"
+               oninput="if (this.value === '' && this.defaultValue !== '') this.form.submit();" />
+        <button type="submit" class="btn btn-sm rounded-pill px-3 text-nowrap"
+                style="background:#ff7a00;color:white;">
+            🔍 Buscar
+        </button>
+
+        
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="px-3">
+        <div class="alert alert-warning">Nenhum produto encontrado.</div>
+    </div>
+}

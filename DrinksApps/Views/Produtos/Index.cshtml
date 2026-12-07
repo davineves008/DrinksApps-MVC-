@@ -128,7 +128,10 @@
         }
     </div>
 
-    <div class="row g-4">
+    <partial name="_BarraBusca" />
+
+    <div class="row g-4 px-3 pb-3">
+        
 
         @foreach (var item in Model)
         {
@@ -140,11 +143,12 @@
                     {
                         <img src="@item.ImagemUrl" class="produto-img" />
                     }
-                    else
+
+
                     {
-                        <div class="produto-img d-flex align-items-center justify-content-center text-muted">
-                            Sem imagem
-                        </div>
+                    <div class="produto-img d-flex align-items-center justify-content-center text-muted">
+                        Sem imagem
+                    </div>
                     }
 
                     <div class="produto-body">

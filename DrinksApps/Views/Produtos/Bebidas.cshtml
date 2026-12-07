@@ -134,7 +134,9 @@
             }
         </div>
 
-        <div class="row g-4">
+        <partial name="_BarraBusca" />
+
+        <div class="row g-4 px-3 pb-3">
 
             @foreach (var item in Model)
             {
@@ -207,7 +209,7 @@
                             {
                                 <div>
 
-                                   
+
 
                                     <a asp-action="Edit"
                                        asp-route-id="@item.Id"

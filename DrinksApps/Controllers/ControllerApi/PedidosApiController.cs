@@ -64,7 +64,7 @@ namespace DrinksApps.Controllers.ControllerApi
             return Ok(pedidos);
         }
 
-        // POST api/pedidos  -> cria um pedido a partir do carrinho
+        // POST api/pedidos  -> cria um pedido a partir do carrinho (com controle de estoque)
         [HttpPost]
         public async Task<IActionResult> Criar([FromBody] CriarPedidoDto dto)
         {
@@ -87,13 +87,49 @@ namespace DrinksApps.Controllers.ControllerApi
             if (string.IsNullOrWhiteSpace(dto.FormaPagamento))
                 return BadRequest("Informe a forma de pagamento.");
 
-            var ids = dto.Itens.Select(i => i.ProdutoId).Distinct().ToList();
+            // soma as quantidades por produto (o mesmo produto pode vir em mais de uma linha)
+            var quantidades = dto.Itens
+                .GroupBy(i => i.ProdutoId)
+                .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantidade));
+
+            var ids = quantidades.Keys.ToList();
+
             var produtos = await _context.Produtos
+                .AsNoTracking()
                 .Where(p => ids.Contains(p.Id))
                 .ToDictionaryAsync(p => p.Id);
 
             if (produtos.Count != ids.Count)
                 return BadRequest("Existe produto inválido no pedido.");
+
+            // confere se está ativo e se tem estoque
+            foreach (var (produtoId, quantidade) in quantidades)
+            {
+                var produto = produtos[produtoId];
+
+                if (!produto.Ativo)
+                    return BadRequest($"O produto \"{produto.Nome}\" não está disponível.");
+
+                if (produto.Estoque <= 0)
+                    return BadRequest($"\"{produto.Nome}\" está esgotado.");
+
+                if (produto.Estoque < quantidade)
+                    return BadRequest(
+                        $"Estoque insuficiente de \"{produto.Nome}\". Disponível: {produto.Estoque}.");
+            }
+
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+
+            // baixa o estoque direto no banco (só atualiza se ainda houver quantidade)
+            foreach (var (produtoId, quantidade) in quantidades)
+            {
+                var linhas = await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE Produtos SET Estoque = Estoque - {quantidade} WHERE Id = {produtoId} AND Estoque >= {quantidade}");
+
+                if (linhas == 0)
+                    return BadRequest(
+                        $"O estoque de \"{produtos[produtoId].Nome}\" acabou enquanto você finalizava o pedido. Tente novamente.");
+            }
 
             var pedido = new Pedido
             {
@@ -109,14 +145,13 @@ namespace DrinksApps.Controllers.ControllerApi
                 Observacoes = string.IsNullOrWhiteSpace(dto.Observacoes) ? null : dto.Observacoes.Trim()
             };
 
-            foreach (var item in dto.Itens)
+            foreach (var (produtoId, quantidade) in quantidades)
             {
-                var produto = produtos[item.ProdutoId];
                 pedido.ItensPedidos.Add(new ItemPedido
                 {
-                    ProdutoId = produto.Id,
-                    Quantidade = item.Quantidade,
-                    PrecoUnitario = produto.Preco
+                    ProdutoId = produtoId,
+                    Quantidade = quantidade,
+                    PrecoUnitario = produtos[produtoId].Preco
                 });
             }
 
@@ -125,7 +160,32 @@ namespace DrinksApps.Controllers.ControllerApi
             _context.Pedidos.Add(pedido);
             await _context.SaveChangesAsync();
 
+            await transacao.CommitAsync();
+
             return Ok(new { pedido.Id, pedido.ValorTotal, pedido.Status });
+        }
+
+        // POST api/pedidos/{id}/confirmar  -> passa o pedido de Pendente para Confirmado
+        [HttpPost("{id:int}/confirmar")]
+        public async Task<IActionResult> Confirmar(int id)
+        {
+            var usuarioId = ObterUsuarioId();
+            if (usuarioId == null) return Unauthorized();
+
+            var pedido = await _context.Pedidos
+                .FirstOrDefaultAsync(p => p.Id == id && p.UsuarioId == usuarioId);
+
+            if (pedido == null)
+                return NotFound("Pedido não encontrado.");
+
+            // só confirma se ainda estiver pendente
+            if (pedido.Status == "Pendente")
+            {
+                pedido.Status = "Confirmado";
+                await _context.SaveChangesAsync();
+            }
+
+            return Ok(new { pedido.Id, pedido.Status });
         }
     }
 }

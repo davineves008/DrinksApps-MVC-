@@ -48,17 +48,18 @@ public class ItemPedidoesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,PedidoId,Pedido,ProdutoId,Produto,Quantidade,PrecoUnitario,Subtotal")] ItemPedido itempedido)
+    public async Task<IActionResult> Create([Bind("PedidoId,ProdutoId,Quantidade,PrecoUnitario")] ItemPedido itempedido)
     {
         if (ModelState.IsValid)
         {
+            itempedido.Subtotal = itempedido.Quantidade * itempedido.PrecoUnitario;
+
             _context.Add(itempedido);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
         return View(itempedido);
     }
-
     // GET: ITEMPEDIDOS/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
@@ -80,15 +81,15 @@ public class ItemPedidoesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,PedidoId,Pedido,ProdutoId,Produto,Quantidade,PrecoUnitario,Subtotal")] ItemPedido itempedido)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,PedidoId,ProdutoId,Quantidade,PrecoUnitario")] ItemPedido itempedido)
     {
         if (id != itempedido.Id)
-        {
             return NotFound();
-        }
 
         if (ModelState.IsValid)
         {
+            itempedido.Subtotal = itempedido.Quantidade * itempedido.PrecoUnitario;
+
             try
             {
                 _context.Update(itempedido);
@@ -97,13 +98,9 @@ public class ItemPedidoesController : Controller
             catch (DbUpdateConcurrencyException)
             {
                 if (!ItemPedidoExists(itempedido.Id))
-                {
                     return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+
+                throw;
             }
             return RedirectToAction(nameof(Index));
         }
