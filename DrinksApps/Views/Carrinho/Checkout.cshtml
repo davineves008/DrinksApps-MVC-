@@ -5,7 +5,6 @@
 }
 
 <style>
-
     body {
         background: #f5f5f5;
     }
@@ -42,14 +41,11 @@
     .form-label {
         font-weight: 600;
     }
-
 </style>
 
 <div class="container mt-4">
 
-    <h2 class="titulo mb-4">
-        🛒 Finalizar Pedido
-    </h2>
+    <h2 class="titulo mb-4">🛒 Finalizar Pedido</h2>
 
     <form asp-action="ConfirmarPedido" method="post">
 
@@ -62,17 +58,20 @@
 
                 <!-- ENDEREÇO -->
                 <div class="card checkout-card mb-4">
-
                     <div class="card-header bg-danger text-white">
-                        <h5 class="mb-0">
-                            📍 Endereço de Entrega
-                        </h5>
+                        <h5 class="mb-0">📍 Endereço de Entrega</h5>
                     </div>
 
                     <div class="card-body">
 
-                        <div class="row">
+                        <div class="mb-3">
+                            <label asp-for="CEP" class="form-label"></label>
+                            <input asp-for="CEP" class="form-control" placeholder="00000-000"
+                                   maxlength="9" inputmode="numeric" />
+                            <span asp-validation-for="CEP" class="text-danger"></span>
+                        </div>
 
+                        <div class="row">
                             <div class="col-md-8 mb-3">
                                 <label asp-for="Rua" class="form-label"></label>
                                 <input asp-for="Rua" class="form-control" />
@@ -84,11 +83,9 @@
                                 <input asp-for="Numero" class="form-control" />
                                 <span asp-validation-for="Numero" class="text-danger"></span>
                             </div>
-
                         </div>
 
                         <div class="row">
-
                             <div class="col-md-6 mb-3">
                                 <label asp-for="Bairro" class="form-label"></label>
                                 <input asp-for="Bairro" class="form-control" />
@@ -100,30 +97,18 @@
                                 <input asp-for="Cidade" class="form-control" />
                                 <span asp-validation-for="Cidade" class="text-danger"></span>
                             </div>
-
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="CEP" class="form-label"></label>
-                            <input asp-for="CEP" class="form-control" />
-                            <span asp-validation-for="CEP" class="text-danger"></span>
                         </div>
 
                     </div>
-
                 </div>
 
                 <!-- PAGAMENTO -->
                 <div class="card checkout-card mb-4">
-
                     <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">
-                            💳 Forma de Pagamento
-                        </h5>
+                        <h5 class="mb-0">💳 Forma de Pagamento</h5>
                     </div>
 
                     <div class="card-body">
-
                         <div class="form-check">
                             <input asp-for="FormaPagamento" class="form-check-input" type="radio" value="Pix">
                             <label class="form-check-label">Pix</label>
@@ -145,46 +130,29 @@
                         </div>
 
                         <span asp-validation-for="FormaPagamento" class="text-danger"></span>
-
                     </div>
-
                 </div>
 
                 <!-- OBSERVAÇÕES -->
                 <div class="card checkout-card">
-
                     <div class="card-header bg-secondary text-white">
-                        <h5 class="mb-0">
-                            📝 Observações
-                        </h5>
+                        <h5 class="mb-0">📝 Observações</h5>
                     </div>
 
                     <div class="card-body">
-
-                        <textarea asp-for="Observacoes"
-                                  class="form-control"
-                                  rows="4"
+                        <textarea asp-for="Observacoes" class="form-control" rows="4"
                                   placeholder="Ex: Sem cebola, entregar na portaria..."></textarea>
-
                         <span asp-validation-for="Observacoes" class="text-danger"></span>
-
                     </div>
-
                 </div>
 
             </div>
 
             <!-- COLUNA DIREITA -->
             <div class="col-lg-5">
-
                 <div class="card checkout-card">
-
                     <div class="card-header bg-success text-white">
-
-                        <h5 class="mb-0">
-                            📦 Resumo do Pedido
-                        </h5>
-
+                        <h5 class="mb-0">📦 Resumo do Pedido</h5>
                     </div>
 
                     <div class="card-body">
@@ -192,70 +160,85 @@
                         @foreach (var item in Model.Itens)
                         {
                             <div class="resumo-item">
-
                                 <div class="d-flex align-items-center">
-
-                                    <img src="@item.ImagemUrl"
-                                         width="70"
-                                         height="70"
-                                         class="rounded me-3"
-                                         style="object-fit:cover;" />
+                                    <img src="@item.ImagemUrl" width="70" height="70"
+                                         class="rounded me-3" style="object-fit:cover;" />
 
                                     <div class="flex-grow-1">
-
                                         <strong>@item.Nome</strong>
-
                                         <br />
-
-                                        <small>
-                                            Quantidade: @item.Quantidade
-                                        </small>
-
+                                        <small>Quantidade: @item.Quantidade</small>
                                     </div>
 
                                     <strong class="text-success">
                                         @((item.Preco * item.Quantidade).ToString("C"))
                                     </strong>
-
                                 </div>
-
                             </div>
                         }
 
                         <hr />
 
                         <div class="d-flex justify-content-between mb-3">
-
                             <h4>Total</h4>
-
-                            <div class="total">
-                                @Model.Total.ToString("C")
-                            </div>
-
+                            <div class="total">@Model.Total.ToString("C")</div>
                         </div>
 
-                        <button type="submit"
-                                class="btn btn-success btn-confirmar w-100">
-
+                        <button type="submit" class="btn btn-success btn-confirmar w-100">
                             ✅ Confirmar Pedido
-
                         </button>
 
                     </div>
-
                 </div>
-
             </div>
 
         </div>
-
     </form>
-
 </div>
 
-@section Scripts
-{
+@section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+                const campo = id => document.getElementById(id);
+
+        async function buscarEndereco(cep) {
+            try {
+                const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const d = await r.json();
+                if (!d.erro) return { rua: d.logradouro, bairro: d.bairro, cidade: d.localidade };
+            } catch { /* tenta a próxima */ }
+
+            try {
+                const r = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`);
+                if (r.ok) {
+                    const d = await r.json();
+                    return { rua: d.street, bairro: d.neighborhood, cidade: d.city };
+                }
+            } catch { /* nenhuma respondeu */ }
+
+            return null;
+        }
+
+        campo("CEP").addEventListener("blur", async function () {
+            const cep = this.value.replace(/\D/g, "");
+            if (cep.length !== 8) return;
+
+            const endereco = await buscarEndereco(cep);
+
+            if (!endereco) {
+                alert("CEP não encontrado. Preencha o endereço manualmente.");
+                return;
+            }
+
+            campo("Rua").value = endereco.rua || "";
+            campo("Bairro").value = endereco.bairro || "";
+            campo("Cidade").value = endereco.cidade || "";
+
+            $("#Rua, #Bairro, #Cidade").each(function () { $(this).valid(); });
+            campo("Numero").focus();
+        });
+    </script>
 }
