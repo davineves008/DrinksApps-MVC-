@@ -11,6 +11,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.Globalization;
 using System.Text;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -20,7 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-
+builder.Services.AddHttpClient<DrinksApps.Services.PushService>();
 // ======================================
 // PASSWORD HASHER
 // ======================================

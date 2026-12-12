@@ -239,6 +239,24 @@
                 </div>
             }
 
+            @if (ehAdmin && Model.Status != "Entregue" && Model.Status != "Cancelado")
+            {
+                <form asp-action="AlterarStatus" method="post" class="d-flex gap-2 mb-4">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <select name="status" class="form-select">
+                        <option value="Confirmado">Confirmado</option>
+                        <option value="Em preparo">Em preparo</option>
+                        <option value="Saiu para entrega">Saiu para entrega</option>
+                        <option value="Entregue">Entregue</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary text-nowrap">
+                        Atualizar status
+                    </button>
+                </form>
+            }
+
             <div class="d-flex justify-content-between">
                 <a asp-action="Index" class="btn btn-outline-secondary">← Voltar</a>
 

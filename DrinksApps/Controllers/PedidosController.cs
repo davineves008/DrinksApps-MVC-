@@ -3,14 +3,17 @@ using DrinksApps.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using DrinksApps.Services;
 
 public class PedidosController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly PushService _push;
 
-    public PedidosController(AppDbContext context)
+    public PedidosController(AppDbContext context, PushService push)
     {
         _context = context;
+        _push = push;
     }
 
     // GET: Pedidos
@@ -122,6 +125,48 @@ public class PedidosController : Controller
         }
 
         return View(pedido);
+    }
+
+    // POST: Pedidos/AlterarStatus (somente administrador)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AlterarStatus(int id, string status)
+    {
+        if (!EhAdministrador())
+            return RedirectToAction(nameof(Index));
+
+        var mensagens = new Dictionary<string, string>
+        {
+            ["Confirmado"] = "Seu pedido #{0} foi confirmado ✅",
+            ["Em preparo"] = "Seu pedido #{0} está em preparo 👨‍🍳",
+            ["Saiu para entrega"] = "Seu pedido #{0} saiu para entrega 🚚",
+            ["Entregue"] = "Seu pedido #{0} foi entregue. Bom apetite! 🍔"
+        };
+
+        if (!mensagens.ContainsKey(status))
+            return RedirectToAction(nameof(Details), new { id });
+
+        var pedido = await _context.Pedidos
+            .Include(p => p.Usuario)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pedido == null)
+            return NotFound();
+
+        if (pedido.Status == "Cancelado" || pedido.Status == status)
+            return RedirectToAction(nameof(Details), new { id });
+
+        pedido.Status = status;
+        await _context.SaveChangesAsync();
+
+        // o aviso só sai depois de o status estar salvo
+        await _push.EnviarAsync(
+            pedido.Usuario?.PushToken,
+            "Pedido atualizado",
+            string.Format(mensagens[status], pedido.Id));
+
+        TempData["Sucesso"] = $"Status alterado para {status}.";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // POST: Pedidos/Edit/5 (somente administrador)

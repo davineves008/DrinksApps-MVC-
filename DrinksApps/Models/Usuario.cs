@@ -49,5 +49,8 @@ namespace DrinksApps.Models
 
         // STATUS
         public bool Ativo { get; set; } = true;
+
+        // PUSH (token de notificação do celular)
+        public string? PushToken { get; set; }
     }
 }
